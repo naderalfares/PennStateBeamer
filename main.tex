@@ -1,0 +1,213 @@
+%% main.tex — Beamer template (Penn State Slide Theme)
+%% Compile from this directory: pdflatex main.tex  (twice for stable slide numbers in the footer)
+%%
+%% Theme + assets live under PennStateBeamer/ (see README). Override image path before \usetheme:
+%%   \renewcommand{\PSUImagePath}{/path/to/your/images/}
+
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+\makeatletter
+\def\input@path{{./PennStateBeamer/}}
+\makeatother
+
+\graphicspath{{PennStateBeamer/images/}}
+
+\usetheme{PennStateSlideTheme}
+%% Hide footer mark: \usetheme[nologo]{PennStateSlideTheme}
+
+\title[Short title]{Presentation Title}
+\subtitle{Optional subtitle}
+\author[Short author]{Your Name}
+\institute[Short institute]{Your Department \\ Your University}
+\date{\today}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------
+% Title slide — full-bleed layout from the theme; use [plain] (no frame title bar)
+% ---------------------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Standard frame — argument sets \frametitle; body is the slide content
+% ---------------------------------------------------------------------------
+\begin{frame}{Standard frame}
+  This is normal paragraph text. The frame title appears in the navy header
+  band with a blue rule below it.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Frame title + subtitle — \framesubtitle adds a second line under the title
+% ---------------------------------------------------------------------------
+\begin{frame}{Frame with subtitle}
+  \framesubtitle{Shown in blue under the main title}
+  Use subtitles for context without crowding the main title.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Vertical alignment — [t] top, [c] center (default), [b] bottom of text area
+% ---------------------------------------------------------------------------
+\begin{frame}[t]{Top-aligned content}
+  \vspace{0pt}
+  Content starts at the top of the text area (useful with \texttt{[t]} on
+  multi-line slides).
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Lists — itemize, enumerate, nested levels (theme sets PSU bullet styles)
+% ---------------------------------------------------------------------------
+\begin{frame}{Lists}
+  \begin{itemize}
+    \item First item
+    \item Second item
+      \begin{itemize}
+        \item Sub-item
+        \item Another sub-item
+      \end{itemize}
+    \item Third item
+  \end{itemize}
+
+  \medskip
+  \begin{enumerate}
+    \item Numbered step one
+    \item Step two
+  \end{enumerate}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Blocks — standard, alert, example (colors come from the theme)
+% ---------------------------------------------------------------------------
+\begin{frame}{Blocks}
+  \begin{block}{Block title}
+    Regular block body text.
+  \end{block}
+  \begin{alertblock}{Important}
+    Alert block for warnings or deadlines.
+  \end{alertblock}
+  \begin{exampleblock}{Example}
+    Example block for illustrations or demos.
+  \end{exampleblock}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Columns — split the slide; [T] aligns column tops
+% ---------------------------------------------------------------------------
+\begin{frame}{Two columns}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \textbf{Left column}
+      \begin{itemize}
+        \item Narrower line width
+        \item Good for bullets
+      \end{itemize}
+    \column{0.48\textwidth}
+      \textbf{Right column}
+      \begin{block}{In a column}
+        Blocks work inside columns.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Math — display and inline; use standard LaTeX math mode
+% ---------------------------------------------------------------------------
+\begin{frame}{Mathematics}
+  Inline: \(a^2 + b^2 = c^2\).
+
+  Display:
+  \[
+    \int_{0}^{1} x^2\,dx = \frac{1}{3}.
+  \]
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Overlays — \pause reveals line by line; \onslide / \item<-> for fine control
+% ---------------------------------------------------------------------------
+\begin{frame}{Overlays with \texttt{\textbackslash pause}}
+  \begin{itemize}
+    \item First point \pause
+    \item Second point \pause
+    \item Third point
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Overlays with specifications}
+  \begin{itemize}
+    \item<1-> Always from slide 1 onward
+    \item<2-> From slide 2 onward
+    \item<3-> From slide 3 onward
+  \end{itemize}
+  \medskip
+  \onslide<2->{This sentence appears from slide 2.}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Alerted text — uses theme “alerted text” color
+% ---------------------------------------------------------------------------
+\begin{frame}{Emphasis}
+  Normal text. \alert{Alerted text} for emphasis.
+  \textbf{Bold} and \textit{italic} work as usual.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Fragile frame — required for \verb and verbatim environments.
+% Do not put the literal string \end{frame} inside verbatim: Beamer still
+% scans for it and will close the outer frame early.
+% ---------------------------------------------------------------------------
+\begin{frame}[fragile]{Fragile content (code)}
+  Use \texttt{[fragile]} when you need \texttt{verbatim} or \verb|\verb|.
+
+  \medskip
+  Example listing (safe content only inside \texttt{verbatim}):
+\begin{verbatim}
+def greet(name):
+    print(f"Hello, {name}")
+\end{verbatim}
+
+  \smallskip
+  Close your slide with \verb|\end{frame}| \emph{after} the listing, outside
+  \texttt{verbatim}.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Section divider — theme provides \sectionpage on a plain frame
+% ---------------------------------------------------------------------------
+\section{Second section}
+\begin{frame}[plain]
+  \sectionpage
+\end{frame}
+
+\begin{frame}{After section page}
+  Regular content in the new section.
+\end{frame}
+
+\subsection{A subsection}
+\begin{frame}{Subsection slide}
+  Subsections appear in PDF bookmarks and in some outer themes’ navigation.
+  This theme keeps the header minimal.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Figure — use \graphicspath (set in preamble) or \texttt{\textbackslash PSUImagePath}
+% ---------------------------------------------------------------------------
+\begin{frame}{Including a graphic}
+  \begin{center}
+    \includegraphics[height=0.35\textheight]{psu-mark-darkbg.png}
+  \end{center}
+  \small
+  \centering
+  Optional caption or credit below the image.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Appendix-style numbering (optional pattern) — see beamer manual for details
+% ---------------------------------------------------------------------------
+\appendix
+\begin{frame}{Appendix slide}
+  Slides after \texttt{\textbackslash appendix} are useful for backup Q\&A.
+  You can customize how slide numbers appear in the footer if needed.
+\end{frame}
+
+\end{document}

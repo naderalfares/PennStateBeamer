@@ -1,0 +1,439 @@
+%% beamerthemePennStateSlideTheme.sty
+%% Penn State Slide Theme for LaTeX Beamer
+%%
+%% Faithfully reproduces the "PSU Shield Overlay Basic Theme" PowerPoint template.
+%% All measurements are derived from the PPTX XML on a 12192000×6858000 EMU canvas
+%% (= 13.333″×7.500″ = 160mm×90mm in Beamer [aspectratio=169]).
+%%
+%% Usage:
+%%   \documentclass[aspectratio=169]{beamer}
+%%   \usetheme{PennStateSlideTheme}
+%%
+%% Package option:
+%%   [nologo]  suppress the PSU mark in the footer
+%%
+%% Required image files (in PennStateBeamer/images/ by default relative to the
+%% project root when you compile; override with \renewcommand{\PSUImagePath}):
+%%   psu-shield-overlay.png   — semi-transparent geometric overlay (master background)
+%%   psu-mark-darkbg.png      — PSU Nittany Lion mark + white "PennState" text (for footer)
+%%
+%% Compile with: pdflatex (run twice for correct page numbers)
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemePennStateSlideTheme}%
+  [2026/04/04 Penn State Beamer Theme v2.0]
+
+%% ---------------------------------------------------------------------------
+%% Options
+%% ---------------------------------------------------------------------------
+\newif\if@PSU@nologo  \@PSU@nologofalse
+\DeclareOption{nologo}{\@PSU@nologotrue}
+\ProcessOptions\relax
+
+%% ---------------------------------------------------------------------------
+%% Required packages
+%% ---------------------------------------------------------------------------
+\RequirePackage{tikz}
+\usetikzlibrary{calc, shadings}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{calc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{helvet}          %% Helvetica ≈ Franklin Gothic (sans-serif)
+\renewcommand{\familydefault}{\sfdefault}
+
+%% Image path — override BEFORE \usetheme if images are elsewhere
+\providecommand{\PSUImagePath}{PennStateBeamer/images/}
+
+%% ---------------------------------------------------------------------------
+%% PSU Brand Colors  (exact hex values from PSU Base Color Theme XML)
+%% ---------------------------------------------------------------------------
+\definecolor{PSUNavy}     {HTML}{1E407C}  %% PSU Navy     (dk2 / accent2)
+\definecolor{PSUBlue}     {HTML}{009CDE}  %% PSU Blue     (accent1)
+\definecolor{PSUGray}     {HTML}{A2AAAD}  %% Nittany Gray (accent3)
+\definecolor{PSULightBlue}{HTML}{96BEE6}  %% Light Blue   (accent4)
+\definecolor{PSUTeal}     {HTML}{3EA39E}  %% PSU Teal     (accent5)
+\definecolor{PSUDarkTeal} {HTML}{304D64}  %% Dark Teal    (accent6)
+\definecolor{PSUBodyDark} {HTML}{262626}  %% Body text    (dk1)
+\definecolor{PSUWhite}    {HTML}{FFFFFF}  %% White        (lt1)
+\definecolor{PSUPaleBlue} {HTML}{E6F7FF}  %% Pale blue    (lt2)
+\definecolor{PSULink}     {HTML}{005FA9}  %% Hyperlink
+%% Footer gradient stops (from slide-master gradient fill):
+\definecolor{PSUFooterMid}{HTML}{0D74B3}  %% at 7% stop
+\definecolor{PSUDarkNavy} {HTML}{001D44}  %% at 100% stop (title bg)
+\definecolor{PSUMidNavy}  {HTML}{18518E}  %% at 36% stop  (title bg)
+
+%% ---------------------------------------------------------------------------
+%% Layout constants derived from PPTX EMU measurements
+%%
+%% Slide size: 12 192 000 × 6 858 000 EMU  ⟹  160 mm × 90 mm (16∶9 Beamer)
+%% Scale: 1 EMU = 160/12192000 mm = 1/76200 mm
+%%
+%% Element                   x(mm)  y_top(mm)  w(mm)  h(mm)
+%% ─────────────────────────────────────────────────────────
+%% Title placeholder          8.0    1.9       144.0   12.0
+%% Body  placeholder          8.0   15.6       144.0   60.4
+%% Footer bar                 —     78.0       160.0   12.0
+%% PSU mark (dark bg)         6.4   78.7        22.7   10.5
+%% Footer text (center)      44.0   78.0        66.0   12.0
+%% Date placeholder          110.0  78.0        40.5   12.0
+%% Slide number              150.5  78.0         9.5   12.0
+%%
+%% Title slide (layout 1):
+%% Title placeholder         14.0   14.2       131.8   33.1   (anchor=bottom)
+%% Separator line            15.3   48.1       127.7    0      (horizontal rule)
+%% Subtitle placeholder      14.0   50.3       131.8   16.7
+%% ---------------------------------------------------------------------------
+\newlength{\PSU@footH}  \setlength{\PSU@footH }{12.0mm}
+\newlength{\PSU@titleY} \setlength{\PSU@titleY}{ 1.9mm}
+\newlength{\PSU@titleH} \setlength{\PSU@titleH}{12.0mm}
+\newlength{\PSU@bodyY}  \setlength{\PSU@bodyY }{15.6mm}
+\newlength{\PSU@marginL}\setlength{\PSU@marginL}{ 8.0mm}
+
+%% ---------------------------------------------------------------------------
+%% Presentation mode
+%% ---------------------------------------------------------------------------
+\mode<presentation>
+
+%% ---------------------------------------------------------------------------
+%% Color theme
+%% ---------------------------------------------------------------------------
+\setbeamercolor{palette primary}   {fg=PSUWhite,    bg=PSUNavy}
+\setbeamercolor{palette secondary} {fg=PSUWhite,    bg=PSUBlue}
+\setbeamercolor{palette tertiary}  {fg=PSUWhite,    bg=PSUDarkTeal}
+\setbeamercolor{palette quaternary}{fg=PSUWhite,    bg=PSUBodyDark}
+\setbeamercolor{structure}         {fg=PSUNavy}
+\setbeamercolor{local structure}   {fg=PSUBlue}
+
+%% Title slide (overrideClrMapping in PPTX: tx1=lt1=WHITE, tx2=lt2=PSUPaleBlue)
+\setbeamercolor{title}    {fg=PSUWhite}
+\setbeamercolor{subtitle} {fg=PSUPaleBlue}
+\setbeamercolor{author}   {fg=PSUWhite}
+\setbeamercolor{institute}{fg=PSUWhite}
+\setbeamercolor{date}     {fg=PSUWhite}
+
+%% Regular frame title (PSU Navy on white, matching slide master)
+\setbeamercolor{frametitle}   {fg=PSUNavy, bg=PSUWhite}
+\setbeamercolor{framesubtitle}{fg=PSUBlue, bg=PSUWhite}
+
+%% Body text
+\setbeamercolor{normal text}{fg=PSUBodyDark, bg=PSUWhite}
+
+%% Blocks
+\setbeamercolor{block title}         {fg=PSUWhite,    bg=PSUNavy}
+\setbeamercolor{block body}          {fg=PSUBodyDark, bg=PSULightBlue!25}
+\setbeamercolor{block title alerted} {fg=PSUWhite,    bg=PSUBlue}
+\setbeamercolor{block body alerted}  {fg=PSUBodyDark, bg=PSUBlue!12}
+\setbeamercolor{block title example} {fg=PSUWhite,    bg=PSUTeal}
+\setbeamercolor{block body example}  {fg=PSUBodyDark, bg=PSUTeal!12}
+
+%% Items (PPTX level-1 bullet = filled square, level-2/3 = round bullet)
+\setbeamercolor{item}    {fg=PSUNavy}
+\setbeamercolor{subitem} {fg=PSUBlue}
+\setbeamercolor{subsubitem}{fg=PSUGray}
+
+\setbeamercolor{alerted text}     {fg=PSUBlue}
+\setbeamercolor{section in toc}   {fg=PSUNavy}
+\setbeamercolor{subsection in toc}{fg=PSUBodyDark}
+\setbeamercolor{footline}         {fg=PSUWhite, bg=PSUNavy}
+\setbeamercolor{caption name}     {fg=PSUNavy}
+
+%% ---------------------------------------------------------------------------
+%% Font theme
+%% ---------------------------------------------------------------------------
+%% Sizes are mapped from PPTX pt sizes (sz/100) proportionally to the 90mm canvas.
+%% PPTX title 32pt on 540pt-tall slide ≈ \large in 11pt Beamer.
+\usefonttheme{professionalfonts}
+\setbeamerfont{title}         {size=\LARGE,      series=\bfseries}
+\setbeamerfont{subtitle}      {size=\large,      series=\normalfont}
+\setbeamerfont{frametitle}    {size=\large,      series=\bfseries}
+\setbeamerfont{framesubtitle} {size=\small,      series=\normalfont}
+\setbeamerfont{author}        {size=\normalsize, series=\normalfont}
+\setbeamerfont{institute}     {size=\small,      series=\normalfont}
+\setbeamerfont{date}          {size=\small,      series=\normalfont}
+\setbeamerfont{block title}   {size=\normalsize, series=\bfseries}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+%% ---------------------------------------------------------------------------
+%% Inner theme
+%% ---------------------------------------------------------------------------
+\useinnertheme{default}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{navigation symbols}{}
+
+%% Bullets — PPTX: level-1 = filled square (Wingdings §), level-2 = •, level-3 = •
+\setbeamertemplate{itemize item}    {\textcolor{PSUNavy}{\rule[0.2ex]{0.55ex}{0.55ex}}}
+\setbeamertemplate{itemize subitem} {\textcolor{PSUBlue}{\small$\bullet$}}
+\setbeamertemplate{itemize subsubitem}{\textcolor{PSUGray}{\small$\bullet$}}
+\setbeamertemplate{enumerate item}  {\textcolor{PSUNavy}{\insertenumlabel.}}
+\setbeamertemplate{enumerate subitem}{\textcolor{PSUBlue}{\insertenumlabel.}}
+\setbeamertemplate{itemize/enumerate body begin}{\raggedright}
+\setbeamertemplate{itemize/enumerate subbody begin}{\raggedright}
+
+%% ---------------------------------------------------------------------------
+%% Background canvas — white base for all frames
+%% ---------------------------------------------------------------------------
+\setbeamertemplate{background canvas}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[PSUWhite]
+      (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}%
+}
+
+%% ---------------------------------------------------------------------------
+%% Background — shield overlay (image1.png from the PPTX slide master)
+%% Placed at full-slide size; its built-in transparency shows through on white.
+%% On title slides this is drawn first and then covered by the dark gradient.
+%% ---------------------------------------------------------------------------
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=south west, inner sep=0pt, outer sep=0pt]
+      at (current page.south west) {%
+        \includegraphics[width=\paperwidth, height=\paperheight,
+                         keepaspectratio=false]%
+                        {\PSUImagePath psu-shield-overlay}%
+    };
+  \end{tikzpicture}%
+}
+
+%% ---------------------------------------------------------------------------
+%% Headline — none (clean top; title area is inside the frametitle template)
+%% ---------------------------------------------------------------------------
+\setbeamertemplate{headline}{}
+
+%% ---------------------------------------------------------------------------
+%% Frame title  (regular slides only; suppressed on [plain] frames)
+%%
+%% Measurements from slide master:
+%%   Title block: x=8mm, y_top=1.9mm, w=144mm, h=12mm  (bold, PSU Navy)
+%%   Blue rule  : y=13.9mm, from x=8mm to x=152mm       (1pt, PSUBlue)
+%% ---------------------------------------------------------------------------
+\setbeamertemplate{frametitle}{%
+  \ifvmode\else\par\fi
+  \nointerlineskip%
+  \vspace{\PSU@titleY}%
+  \begin{beamercolorbox}[%
+      wd        = \paperwidth,%
+      ht        = \PSU@titleH,%
+      dp        = 0.5mm,%
+      leftskip  = \PSU@marginL,%
+      rightskip = \PSU@marginL%
+    ]{frametitle}%
+    \vbox to \PSU@titleH{%
+      \vfill
+      \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}%
+      \insertframetitle
+      \ifx\insertframesubtitle\empty\else
+        \par\vspace{1pt}%
+        {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}%
+         \insertframesubtitle}%
+      \fi
+      \vfill
+    }%
+  \end{beamercolorbox}%
+  % PSU Blue horizontal separator rule
+  \ifvmode\else\par\fi
+  \nointerlineskip%
+  \begin{tikzpicture}[baseline=0pt]
+    \draw[PSUBlue, line width=1pt]
+      (\PSU@marginL, 0pt) --
+      (\paperwidth - \PSU@marginL, 0pt);
+  \end{tikzpicture}%
+  \ifvmode\else\par\fi
+  \nointerlineskip%
+}
+
+%% ---------------------------------------------------------------------------
+%% Footline  (all frames, including [plain] frames like the title page)
+%%
+%% Structure (from slide master, bottom 12mm of the 90mm canvas):
+%%
+%%   ┌──────────────────────────────────────────────────────────────┐
+%%   │ PSU mark │       author · institute        │    slide num   │
+%%   │  x=6.4mm │       x=44mm  →  x=110mm        │   x=150.5mm   │
+%%   └──────────────────────────────────────────────────────────────┘
+%%   ← gradient: PSUBlue (left) ─────────────────── PSUNavy (right) →
+%% ---------------------------------------------------------------------------
+\setbeamertemplate{footline}{%
+  %% 1 ─ Gradient bar (matches PPTX gradient stops and direction)
+  \begin{tikzpicture}[remember picture, overlay]
+    \shade[left color=PSUBlue, right color=PSUNavy, shading angle=10]
+      (current page.south west)
+      rectangle ([yshift=\PSU@footH]current page.south east);
+    \draw[PSUBlue!70!white, line width=0.5pt]
+      ([yshift=\PSU@footH]current page.south west) --
+      ([yshift=\PSU@footH]current page.south east);
+  \end{tikzpicture}%
+  %% 2 ─ Footline colour box (transparent — content rendered via TikZ below)
+  %% wd=\textwidth avoids a full \paperwidth box inside the body (overfull ~45pt);
+  %% the gradient and marks are still drawn full-bleed via overlay TikZ.
+  \begin{beamercolorbox}[wd=\textwidth, ht=\PSU@footH, dp=0pt]{footline}%
+    %% Left: PSU mark (x=6.4mm, vertically centred, h=10.5mm)
+    \if@PSU@nologo\else
+      \begin{tikzpicture}[remember picture, overlay, baseline=0pt]
+        \node[anchor=west, inner sep=0pt, outer sep=0pt]
+          at ([xshift=6.4mm, yshift=0.5\PSU@footH]current page.south west) {%
+            \includegraphics[height=10.5mm]{\PSUImagePath psu-mark-darkbg}%
+        };
+      \end{tikzpicture}%
+    \fi
+    %% Centre: author / institute (x=44mm to 110mm, centre of that range = 77mm)
+    \begin{tikzpicture}[remember picture, overlay, baseline=0pt]
+      \node[anchor=center, inner sep=0pt,
+            text=PSUWhite,
+            font=\fontsize{6.5}{6.5}\selectfont\sffamily]
+        at ([xshift=77mm, yshift=0.5\PSU@footH]current page.south west) {%
+          \insertshortauthor
+          \ifx\insertshortinstitute\empty\else
+            \ \textbar\ \insertshortinstitute
+          \fi
+      };
+    \end{tikzpicture}%
+    %% Right: slide number (centred in x=150.5mm to 160mm → centre at 155.25mm)
+    \begin{tikzpicture}[remember picture, overlay, baseline=0pt]
+      \node[anchor=center, inner sep=0pt,
+            text=PSUWhite,
+            font=\fontsize{8}{8}\selectfont\sffamily\bfseries]
+        at ([xshift=155.25mm, yshift=0.5\PSU@footH]current page.south west) {%
+          \insertframenumber
+      };
+    \end{tikzpicture}%
+  \end{beamercolorbox}%
+}
+
+%% ---------------------------------------------------------------------------
+%% Title page  (reproduces slideLayout1 "Title Slide")
+%%
+%% Background (layout bgPr):
+%%   Linear gradient, ang=100° (≈ upper-right lighter → lower-left darker):
+%%   pos=  0%: PSUBlue  #009CDE
+%%   pos= 36%: #18518E
+%%   pos= 54%: PSUNavy  #1E407C
+%%   pos=100%: #001D44
+%%
+%% Drawn with a TikZ axis shade (linear gradient, shading angle ≈100°), same family as the
+%% footline gradient; four-corner bilinear shade keys are fragile and can render as magenta.
+%%
+%% Content (all measurements from slideLayout1.xml, converted to mm):
+%%   Title       : x=14.0mm  y_top=14.2mm  w=131.8mm  h=33.1mm  anchor=b  (white bold)
+%%   Separator   : y_from_top=48.1mm  x1=15.3mm  x2=146.0mm  (PSUNavy line, 1pt)
+%%   Subtitle    : x=14.0mm  y_top=50.3mm  w=131.8mm           (PSUPaleBlue)
+%%   Author/info : below subtitle, smaller
+%%   Footer bar  : same as regular slides (drawn by footline template)
+%% ---------------------------------------------------------------------------
+\defbeamertemplate*{title page}{PennStateSlideTheme}[1][]{%
+  \begin{tikzpicture}[remember picture, overlay]
+
+    %% ── Background: linear gradient (matches PPTX ang≈100°; two-stop axis shade) ──
+    \shade[left color=PSUDarkNavy, right color=PSUBlue, shading angle=100]
+      (current page.south west) rectangle (current page.north east);
+
+    %% ── Re-draw the shield overlay on top of the dark gradient ───────────────
+    %% (matches PPTX rendering order: master overlay drawn over layout background)
+    \node[anchor=south west, inner sep=0pt, outer sep=0pt]
+      at (current page.south west) {%
+        \includegraphics[width=\paperwidth, height=\paperheight,
+                         keepaspectratio=false]%
+                        {\PSUImagePath psu-shield-overlay}%
+    };
+
+    %% ── Title text ────────────────────────────────────────────────────────────
+    %% x=14mm, bottom edge at y_top+h = 14.2+33.1 = 47.3mm from top
+    %% → from bottom: 90-47.3 = 42.7mm
+    \node[anchor=south west,
+          text=PSUWhite,
+          font=\usebeamerfont{title},
+          text width=131.8mm,
+          align=left,
+          inner sep=0pt, outer sep=0pt]
+      at ([xshift=14mm, yshift=42.7mm]current page.south west)
+      {\inserttitle};
+
+    %% ── Separator line ────────────────────────────────────────────────────────
+    %% y_from_top=48.1mm → y_from_bottom=90-48.1=41.9mm
+    \draw[{PSUNavy!80!PSUWhite}, line width=1pt]
+      ([xshift=15.3mm, yshift=41.9mm]current page.south west) --
+      ([xshift=146.0mm,yshift=41.9mm]current page.south west);
+
+    %% ── Subtitle ──────────────────────────────────────────────────────────────
+    %% y_top=50.3mm → y_from_bottom=90-50.3=39.7mm  (anchor=north west)
+    \node[anchor=north west,
+          text=PSUPaleBlue,
+          font=\usebeamerfont{subtitle},
+          text width=131.8mm,
+          align=left,
+          inner sep=0pt, outer sep=0pt]
+      at ([xshift=14mm, yshift=39.7mm]current page.south west)
+      {\insertsubtitle};
+
+    %% ── Author / Institute / Date ─────────────────────────────────────────────
+    \node[anchor=north west,
+          text=PSUWhite,
+          font=\fontsize{9}{12}\selectfont\sffamily,
+          text width=110mm,
+          align=left,
+          inner sep=0pt, outer sep=0pt]
+      at ([xshift=14mm, yshift=25.0mm]current page.south west)
+      {%
+        \insertauthor
+        \ifx\insertinstitute\empty\else
+          \\[2pt]{\fontsize{8}{10}\selectfont\insertinstitute}%
+        \fi
+        \ifx\insertdate\empty\else
+          \\[2pt]{\fontsize{8}{10}\selectfont\insertdate}%
+        \fi
+      };
+
+  \end{tikzpicture}%
+}
+\setbeamertemplate{title page}[PennStateSlideTheme]
+
+%% ---------------------------------------------------------------------------
+%% Section page  (full PSUNavy background with white centred title)
+%% ---------------------------------------------------------------------------
+\defbeamertemplate*{section page}{PennStateSlideTheme}[1][]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[PSUNavy]
+      (current page.south west) rectangle (current page.north east);
+    \node[anchor=center,
+          text=PSUWhite,
+          font=\usebeamerfont{title},
+          text width=0.8\paperwidth,
+          align=center]
+      at ([yshift=4mm]current page.center) {\insertsectionhead};
+    \draw[PSUBlue, line width=1.5pt]
+      ([xshift=0.1\paperwidth, yshift=-2mm]current page.center) --
+      ([xshift=0.9\paperwidth, yshift=-2mm]current page.center);
+  \end{tikzpicture}%
+}
+\setbeamertemplate{section page}[PennStateSlideTheme]
+
+%% ---------------------------------------------------------------------------
+%% Frame size — left/right margins match PPTX body placeholder (x=8mm)
+%% ---------------------------------------------------------------------------
+\setbeamersize{text margin left=\PSU@marginL, text margin right=\PSU@marginL}
+
+%% ---------------------------------------------------------------------------
+%% Miscellaneous
+%% ---------------------------------------------------------------------------
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{bibliography item}[text]
+\setbeamertemplate{frametitle continuation}{}
+
+%% Hyperlink colours
+%% Beamer already passes colorlinks (and related options) to hyperref; setting
+%% colorlinks again triggers a duplicate-option warning on TeX Live 2025.
+%% \translate in PDF bookmarks (e.g. after \appendix) is not PDF-string-safe;
+%% map it to the argument so hyperref stops warning.
+\AtBeginDocument{%
+  \@ifpackageloaded{hyperref}{%
+    \hypersetup{%
+      linkcolor=PSUNavy,
+      urlcolor=PSULink,
+      citecolor=PSUTeal}%
+    \pdfstringdefDisableCommands{\def\translate#1{#1}}%
+  }{}%
+}
+
+\mode<all>
+%% End of beamerthemePennStateSlideTheme.sty
